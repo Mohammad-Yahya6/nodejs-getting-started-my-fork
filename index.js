@@ -1,10 +1,14 @@
-throw new Error("testing a bad release");
 const express = require('express')
 const path = require('path')
 
 const port = process.env.PORT || 5006
 
 const app = express()
+app.use((req, res, next) => {
+  // Caddy adds this header, so only real visitors get errors, not the health checks.
+  if (req.headers['x-forwarded-for'] && Math.random() < 0.3) return res.status(500).send('broken on purpose')
+  next()
+})
 
 app.use(express.static(path.join(__dirname, 'public')))
 app.set('views', path.join(__dirname, 'views'))
